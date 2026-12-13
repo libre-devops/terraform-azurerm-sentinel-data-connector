@@ -51,7 +51,7 @@ a `kind` discriminator:
 - **Explicit onboarding dependency.** `workspace_id` accepts the sentinel module's
   `onboarding_id` (or a plain workspace id) and parses the workspace id back out of it.
 
-Requires Terraform >= 1.9 and azurerm >= 4.0. Pairs with
+Requires Terraform >= 1.17 and azurerm >= 5.0. Pairs with
 [`libre-devops/sentinel/azurerm`](https://registry.terraform.io/modules/libre-devops/sentinel/azurerm/latest),
 which owns the workspace onboarding.
 
@@ -60,14 +60,14 @@ which owns the workspace onboarding.
 ```hcl
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids["log-ldo-uks-prd-001"]
 }
 
 module "sentinel_data_connector" {
   source  = "libre-devops/sentinel-data-connector/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.sentinel.onboarding_id
 
@@ -128,15 +128,15 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -145,7 +145,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_sentinel_data_connector_aws_cloud_trail.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/sentinel_data_connector_aws_cloud_trail) | resource |
 | [azurerm_sentinel_data_connector_aws_s3.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/sentinel_data_connector_aws_s3) | resource |
 | [azurerm_sentinel_data_connector_azure_active_directory.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/sentinel_data_connector_azure_active_directory) | resource |
@@ -168,7 +168,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_data_connectors"></a> [data\_connectors](#input\_data\_connectors) | Data connectors keyed by connector name, with `kind` selecting the connector type (the azurerm<br/>resource suffix: office\_365, azure\_active\_directory, threat\_intelligence, aws\_s3, and so on).<br/>Fields apply per kind and setting one on the wrong kind is rejected at plan:<br/><br/>- `tenant_id`: the Microsoft 365 / Entra / Defender connectors (defaults to the caller's tenant).<br/>- `subscription_id`: azure\_security\_center and iot (defaults to the caller's subscription).<br/>- `aws_role_arn` (+ `destination_table`, `sqs_urls` for aws\_s3): the AWS connectors. The role must<br/>  really exist in AWS with the workspace id as its external id; Azure validates it at create.<br/>- `alerts_enabled` / `discovery_logs_enabled`: microsoft\_cloud\_app\_security service toggles.<br/>- `exchange_enabled` / `sharepoint_enabled` / `teams_enabled`: office\_365 service toggles.<br/>- `lookback_date` (threat\_intelligence, threat\_intelligence\_taxii) and<br/>  `microsoft_emerging_threat_feed_lookback_date` (microsoft\_threat\_intelligence, required): RFC3339.<br/>- `api_root_url`, `collection_id`, `display_name`, `user_name`, `polling_frequency`:<br/>  threat\_intelligence\_taxii (the password rides in the separate, sensitive `taxii_passwords` map).<br/><br/>LICENSING: creation is validated by Azure against tenant licensing and consent. On an unlicensed<br/>tenant, microsoft\_defender\_advanced\_threat\_protection and microsoft\_threat\_protection fail with<br/>401 InvalidLicense; the rest of the Microsoft connectors create without the backing service. | <pre>map(object({<br/>    kind = string<br/><br/>    tenant_id       = optional(string)<br/>    subscription_id = optional(string)<br/><br/>    aws_role_arn      = optional(string)<br/>    destination_table = optional(string)<br/>    sqs_urls          = optional(list(string))<br/><br/>    alerts_enabled         = optional(bool)<br/>    discovery_logs_enabled = optional(bool)<br/><br/>    exchange_enabled   = optional(bool)<br/>    sharepoint_enabled = optional(bool)<br/>    teams_enabled      = optional(bool)<br/><br/>    lookback_date                                = optional(string)<br/>    microsoft_emerging_threat_feed_lookback_date = optional(string)<br/><br/>    api_root_url      = optional(string)<br/>    collection_id     = optional(string)<br/>    display_name      = optional(string)<br/>    user_name         = optional(string)<br/>    polling_frequency = optional(string)<br/>  }))</pre> | `{}` | no |
 | <a name="input_taxii_passwords"></a> [taxii\_passwords](#input\_taxii\_passwords) | Passwords for threat\_intelligence\_taxii connectors that need one, keyed by the same connector name used in data\_connectors. Kept out of the main map so the connector definitions stay non-sensitive. | `map(string)` | `{}` | no |
 | <a name="input_workspace_id"></a> [workspace\_id](#input\_workspace\_id) | The workspace the data connectors feed. Accepts either the Log Analytics workspace id or, better,<br/>the sentinel module's onboarding\_id (an onboardingStates id): the workspace id is parsed back out<br/>of it, and taking the onboarding id makes the Sentinel onboarding dependency explicit. | `string` | n/a | yes |
@@ -176,7 +176,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_data_connector_ids"></a> [data\_connector\_ids](#output\_data\_connector\_ids) | Map of connector name to its id. |
 | <a name="output_data_connector_ids_zipmap"></a> [data\_connector\_ids\_zipmap](#output\_data\_connector\_ids\_zipmap) | Map of connector name to { name, id }, for easy composition with other modules. |
 | <a name="output_data_connectors"></a> [data\_connectors](#output\_data\_connectors) | Map of connector name to { id, kind, name }. |

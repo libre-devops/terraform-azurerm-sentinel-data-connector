@@ -51,14 +51,14 @@ module "tags" {
 
 module "rg" {
   source  = "libre-devops/rg/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_groups = [{ name = local.rg_name, location = local.location, tags = module.tags.tags }]
 }
 
 module "log_analytics" {
   source  = "libre-devops/log-analytics-workspace/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids[local.rg_name]
   location          = local.location
@@ -69,7 +69,7 @@ module "log_analytics" {
 
 module "sentinel" {
   source  = "libre-devops/sentinel/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   workspace_id = module.log_analytics.workspace_ids[local.law_name]
 }
@@ -144,9 +144,9 @@ module "sentinel_data_connector" {
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 | <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.0.0, < 4.0.0 |
 
 ## Providers
@@ -156,10 +156,10 @@ No providers.
 ## Modules
 
 | Name | Source | Version |
-|------|--------|---------|
-| <a name="module_log_analytics"></a> [log\_analytics](#module\_log\_analytics) | libre-devops/log-analytics-workspace/azurerm | ~> 4.0 |
-| <a name="module_rg"></a> [rg](#module\_rg) | libre-devops/rg/azurerm | ~> 4.0 |
-| <a name="module_sentinel"></a> [sentinel](#module\_sentinel) | libre-devops/sentinel/azurerm | ~> 4.0 |
+| ---- | ------ | ------- |
+| <a name="module_log_analytics"></a> [log\_analytics](#module\_log\_analytics) | libre-devops/log-analytics-workspace/azurerm | ~> 5.0 |
+| <a name="module_rg"></a> [rg](#module\_rg) | libre-devops/rg/azurerm | ~> 5.0 |
+| <a name="module_sentinel"></a> [sentinel](#module\_sentinel) | libre-devops/sentinel/azurerm | ~> 5.0 |
 | <a name="module_sentinel_data_connector"></a> [sentinel\_data\_connector](#module\_sentinel\_data\_connector) | ../../ | n/a |
 | <a name="module_tags"></a> [tags](#module\_tags) | libre-devops/tags/azurerm | ~> 4.0 |
 
@@ -170,7 +170,7 @@ No resources.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_aws_cloudtrail_role_arn"></a> [aws\_cloudtrail\_role\_arn](#input\_aws\_cloudtrail\_role\_arn) | The AWS role ARN for the CloudTrail connector (external id must be the workspace id). | `string` | `"arn:aws:iam::123456789012:role/SentinelCloudTrail"` | no |
 | <a name="input_aws_s3_role_arn"></a> [aws\_s3\_role\_arn](#input\_aws\_s3\_role\_arn) | The AWS role ARN for the S3 connector (OIDC\_ prefixed when using web identity). | `string` | `"arn:aws:iam::123456789012:role/OIDC_SentinelS3"` | no |
 | <a name="input_aws_s3_sqs_urls"></a> [aws\_s3\_sqs\_urls](#input\_aws\_s3\_sqs\_urls) | The SQS queue URLs the S3 connector reads notifications from. | `list(string)` | <pre>[<br/>  "https://sqs.eu-west-1.amazonaws.com/123456789012/flowlogs"<br/>]</pre> | no |
@@ -189,7 +189,7 @@ No resources.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_data_connector_ids_zipmap"></a> [data\_connector\_ids\_zipmap](#output\_data\_connector\_ids\_zipmap) | Map of connector name to { name, id }. |
 | <a name="output_data_connectors"></a> [data\_connectors](#output\_data\_connectors) | Map of connector name to { id, kind, name }. |
 <!-- END_TF_DOCS -->
